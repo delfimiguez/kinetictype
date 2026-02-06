@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delfi's Type Playground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ========================================
+           VARIABLES Y RESET
+           ======================================== */
+        :root {
+            --bg-dark: #ffffff;
+            --bg-panel: #fafafa;
+            --bg-control: #f0f0f0;
+            --border-color: #e0e0e0;
+            --text-primary: #000000;
+            --text-secondary: #666666;
+            --accent: #000000;
+            --accent-dim: #333333;
+            --danger: #000000;
+
+            --font-display: 'Roboto', sans-serif;
+            --font-mono: 'Roboto', sans-serif;
+
+            --transition: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-mono);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ========================================
+           LAYOUT PRINCIPAL
+           ======================================== */
+        .app-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            height: 100vh;
+        }
+
+        /* ========================================
+           PANEL DE CONTROLES
+           ======================================== */
+        .control-panel {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .control-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .control-panel::-webkit-scrollbar-track {
+            background: var(--bg-panel);
+        }
+
+        .control-panel::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .panel-header {
+            padding: 2rem 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-header h1 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .panel-header p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+
+        .panel-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* ========================================
+           CONTROLES DE TEXTO
+           ======================================== */
+        .text-input {
+            width: 100%;
+            background: var(--bg-control);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            border-radius: 4px;
+            resize: vertical;
+            min-height: 80px;
+            transition: var(--transition);
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(0, 255, 170, 0.1);
+        }
+
+        /* ========================================
+           SELECTOR DE MODOS
+           ======================================== */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .mode-btn {
+            background: var(--bg-control);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.875rem 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 4px;
+        }
+
+        .mode-btn:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .mode-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-dark);
+            border-color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ========================================
+           CONTROLES DESLIZANTES
+           ======================================== */
+        .control-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .control-name {
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+
+        .control-value {
+            color: var(--text-primary);
+            font-weight: 600;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-control);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: var(--text-primary);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* ========================================
+           SELECTORES DE COLOR
+           ======================================== */
+        .color-group {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .color-picker-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+
+        input[type="color"] {
+            width: 50px;
+            height: 32px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-control);
+            cursor: pointer;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 2px;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 2px;
+        }
+
+        /* ========================================
+           BOTONES DE ACCIÓN
+           ======================================== */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: var(--bg-control);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 4px;
+        }
+
+        .action-btn:hover {
+            background: var(--border-color);
+            transform: translateY(-1px);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .action-btn.primary {
+            background: var(--text-primary);
+            color: var(--bg-dark);
+            border-color: var(--text-primary);
+        }
+
+        .action-btn.primary:hover {
+            background: var(--text-secondary);
+        }
+
+        .action-btn.danger {
+            border-color: var(--text-secondary);
+            color: var(--text-secondary);
+        }
+
+        .action-btn.danger:hover {
+            background: var(--text-secondary);
+            color: var(--bg-dark);
+        }
+
+        .action-btn.full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* ========================================
+           CANVAS DE VISUALIZACIÓN
+           ======================================== */
+        .canvas-container {
+            position: relative;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #canvas {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .canvas-info {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+
+        .canvas-info span {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ========================================
+           RESPONSIVE
+           ======================================== */
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+
+            .control-panel {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                max-height: 50vh;
+            }
+
+            .mode-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .panel-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .mode-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .canvas-info {
+                font-size: 0.65rem;
+                padding: 0.5rem 0.75rem;
+            }
+        }
+
+        /* ========================================
+           ANIMACIONES
+           ======================================== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel-section {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .panel-section:nth-child(2) { animation-delay: 0.05s; }
+        .panel-section:nth-child(3) { animation-delay: 0.1s; }
+        .panel-section:nth-child(4) { animation-delay: 0.15s; }
+        .panel-section:nth-child(5) { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- PANEL DE CONTROLES -->
+        <div class="control-panel">
+            <!-- Header -->
+            <div class="panel-header">
+                <h1>Delfi's Type Playground</h1>
+                <p>Interactive Typography Generator</p>
+            </div>
+
+            <!-- Input de Texto -->
+            <div class="panel-section">
+                <label class="section-title">Text Input</label>
+                <textarea
+                    class="text-input"
+                    id="textInput"
+                    placeholder="Enter your text here..."
+                >Have fun!</textarea>
+            </div>
+
+            <!-- Selector de Modo -->
+            <div class="panel-section">
+                <label class="section-title">Mode</label>
+                <div class="mode-grid">
+                    <button class="mode-btn active" data-mode="cylinder">Cylinder</button>
+                    <button class="mode-btn" data-mode="wave">Wave</button>
+                    <button class="mode-btn" data-mode="stripes">Stripes</button>
+                    <button class="mode-btn" data-mode="grid">Grid</button>
+                    <button class="mode-btn" data-mode="ribbon">Ribbon</button>
+                </div>
+            </div>
+
+            <!-- Controles Globales -->
+            <div class="panel-section">
+                <label class="section-title">Global Controls</label>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span class="control-name">Font Size</span>
+                        <span class="control-value" id="fontSizeValue">48</span>
+                    </div>
+                    <input type="range" id="fontSize" min="20" max="120" value="48" step="1">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span class="control-name">Letter Spacing</span>
+                        <span class="control-value" id="letterSpacingValue">10</span>
+                    </div>
+                    <input type="range" id="letterSpacing" min="0" max="50" value="10" step="1">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span class="control-name">Animation Speed</span>
+                        <span class="control-value" id="animSpeedValue">1.0</span>
+                    </div>
+                    <input type="range" id="animSpeed" min="0" max="3" value="1" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <div class="color-group">
+                        <div class="color-picker-wrapper">
+                            <label class="color-picker-label">Text</label>
+                            <input type="color" id="textColor" value="#ff0000">
+                        </div>
+                        <div class="color-picker-wrapper">
+                            <label class="color-picker-label">Background</label>
+                            <input type="color" id="bgColor" value="#ffffff">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles Específicos del Modo (se generan dinámicamente) -->
+            <div class="panel-section" id="modeControls">
+                <label class="section-title">Mode Parameters</label>
+                <div id="modeControlsContainer"></div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="panel-section">
+                <label class="section-title">Actions</label>
+                <div class="action-buttons">
+                    <button class="action-btn primary" id="playPauseBtn">Pause</button>
+                    <button class="action-btn" id="resetBtn">Reset</button>
+                    <button class="action-btn full-width" id="randomizeBtn">Randomize</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÁREA DE CANVAS -->
+        <div class="canvas-container">
+            <canvas id="canvas"></canvas>
+            <div class="canvas-info">
+                FPS: <span id="fps">60</span> | Mode: <span id="currentMode">CYLINDER</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ========================================
+           ESTADO GLOBAL
+           ======================================== */
+        const state = {
+            // Texto y modo
+            text: 'Have fun!',
+            currentMode: 'cylinder',
+
+            // Controles globales
+            fontSize: 48,
+            letterSpacing: 10,
+            animSpeed: 1.0,
+            textColor: '#ff0000',
+            bgColor: '#ffffff',
+
+            // Estado de animación
+            isPlaying: true,
+            time: 0,
+
+            // Parámetros por modo (se inicializan al cambiar de modo)
+            modeParams: {},
+
+            // Performance
+            lastFrameTime: 0,
+            fps: 60
+        };
+
+        /* ========================================
+           REFERENCIAS DOM
+           ======================================== */
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const textInput = document.getElementById('textInput');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const randomizeBtn = document.getElementById('randomizeBtn');
+        const modeControlsContainer = document.getElementById('modeControlsContainer');
+        const fpsDisplay = document.getElementById('fps');
+        const currentModeDisplay = document.getElementById('currentMode');
+
+        /* ========================================
+           CONFIGURACIÓN DE CANVAS
+           ======================================== */
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        /* ========================================
+           REGISTRY DE MODOS
+           ======================================== */
+        const modes = {
+            /* ----------------------------------------
+               MODO: CYLINDER
+               El texto se distribuye alrededor de un cilindro
+               ---------------------------------------- */
+            cylinder: {
+                defaultParams: {
+                    radius: 200,
+                    height: 100,
+                    rotationSpeed: 0.5,
+                    repeats: 3
+                },
+
+                controls: [
+                    { name: 'radius', label: 'Radius', min: 50, max: 400, step: 10 },
+                    { name: 'height', label: 'Height', min: 0, max: 300, step: 10 },
+                    { name: 'rotationSpeed', label: 'Rotation Speed', min: 0, max: 2, step: 0.1 },
+                    { name: 'repeats', label: 'Repeats', min: 1, max: 10, step: 1 }
+                ],
+
+                init() {
+                    // Inicialización específica si es necesaria
+                },
+
+                update() {
+                    const { radius, height, rotationSpeed, repeats } = state.modeParams;
+                    const text = state.text;
+                    const centerX = canvas.width / 2;
+                    const centerY = canvas.height / 2;
+
+                    ctx.font = `${state.fontSize}px ${getComputedStyle(document.body).getPropertyValue('--font-display')}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    // Calcular cuántos caracteres hay por repetición
+                    const totalChars = text.length * repeats;
+                    const angleStep = (Math.PI * 2) / totalChars;
+
+                    // Dibujar cada carácter
+                    for (let i = 0; i < totalChars; i++) {
+                        const char = text[i % text.length];
+                        const angle = (i * angleStep) + (state.time * rotationSpeed * state.animSpeed);
+
+                        // Calcular posición 3D proyectada a 2D
+                        const x3d = Math.cos(angle) * radius;
+                        const z3d = Math.sin(angle) * radius;
+
+                        // Perspectiva simple
+                        const scale = (z3d + radius * 2) / (radius * 3);
+                        const x = centerX + x3d;
+                        const y = centerY + (i / totalChars - 0.5) * height * 2;
+
+                        // Calcular opacidad basada en profundidad
+                        const opacity = Math.max(0.2, scale);
+
+                        // Dibujar carácter
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.scale(scale, scale);
+                        ctx.globalAlpha = opacity;
+                        ctx.fillStyle = state.textColor;
+                        ctx.fillText(char, 0, 0);
+                        ctx.restore();
+                    }
+                },
+
+                destroy() {
+                    // Limpieza si es necesaria
+                }
+            },
+
+            /* ----------------------------------------
+               MODO: WAVE
+               Las letras siguen una onda sinusoidal
+               ---------------------------------------- */
+            wave: {
+                defaultParams: {
+                    amplitude: 80,
+                    frequency: 2,
+                    waveSpeed: 1,
+                    letterDensity: 30
+                },
+
+                controls: [
+                    { name: 'amplitude', label: 'Amplitude', min: 0, max: 200, step: 5 },
+                    { name: 'frequency', label: 'Frequency', min: 0.5, max: 5, step: 0.1 },
+                    { name: 'waveSpeed', label: 'Wave Speed', min: 0, max: 3, step: 0.1 },
+                    { name: 'letterDensity', label: 'Letter Density', min: 10, max: 100, step: 5 }
+                ],
+
+                init() {},
+
+                update() {
+                    const { amplitude, frequency, waveSpeed, letterDensity } = state.modeParams;
+                    const text = state.text;
+                    const centerY = canvas.height / 2;
+
+                    ctx.font = `${state.fontSize}px ${getComputedStyle(document.body).getPropertyValue('--font-display')}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = state.textColor;
+
+                    // Calcular cuántas letras caben en el ancho
+                    const numLetters = Math.floor(canvas.width / letterDensity);
+
+                    for (let i = 0; i < numLetters; i++) {
+                        const char = text[i % text.length];
+                        const x = (i / numLetters) * canvas.width;
+
+                        // Calcular posición Y usando onda sinusoidal
+                        const waveOffset = state.time * waveSpeed * state.animSpeed;
+                        const y = centerY + Math.sin((x / canvas.width) * Math.PI * 2 * frequency + waveOffset) * amplitude;
+
+                        // Calcular escala basada en la posición de la onda
+                        const scale = 0.8 + Math.sin((x / canvas.width) * Math.PI * 2 * frequency + waveOffset) * 0.2;
+
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.scale(scale, scale);
+                        ctx.fillText(char, 0, 0);
+                        ctx.restore();
+                    }
+                },
+
+                destroy() {}
+            },
+
+            /* ----------------------------------------
+               MODO: STRIPES
+               El texto se repite en filas horizontales
+               ---------------------------------------- */
+            stripes: {
+                defaultParams: {
+                    rows: 8,
+                    verticalGap: 60,
+                    scrollSpeed: 50,
+                    repetitionLength: 5
+                },
+
+                controls: [
+                    { name: 'rows', label: 'Rows', min: 1, max: 20, step: 1 },
+                    { name: 'verticalGap', label: 'Vertical Gap', min: 20, max: 150, step: 5 },
+                    { name: 'scrollSpeed', label: 'Scroll Speed', min: 0, max: 200, step: 10 },
+                    { name: 'repetitionLength', label: 'Repetitions', min: 1, max: 20, step: 1 }
+                ],
+
+                init() {},
+
+                update() {
+                    const { rows, verticalGap, scrollSpeed, repetitionLength } = state.modeParams;
+                    const text = state.text;
+
+                    ctx.font = `${state.fontSize}px ${getComputedStyle(document.body).getPropertyValue('--font-display')}`;
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = state.textColor;
+
+                    // Repetir el texto
+                    const repeatedText = (text + ' ').repeat(repetitionLength);
+                    const textWidth = ctx.measureText(repeatedText).width + state.letterSpacing * repeatedText.length;
+
+                    for (let row = 0; row < rows; row++) {
+                        const y = (canvas.height / (rows + 1)) * (row + 1);
+
+                        // Alternar dirección de scroll
+                        const direction = row % 2 === 0 ? 1 : -1;
+                        const scrollOffset = (state.time * scrollSpeed * state.animSpeed * direction) % textWidth;
+
+                        // Dibujar múltiples copias para efecto continuo
+                        for (let copy = -1; copy <= 1; copy++) {
+                            let x = scrollOffset + (copy * textWidth);
+
+                            for (let i = 0; i < repeatedText.length; i++) {
+                                ctx.fillText(repeatedText[i], x, y);
+                                x += ctx.measureText(repeatedText[i]).width + state.letterSpacing;
+                            }
+                        }
+                    }
+                },
+
+                destroy() {}
+            },
+
+            /* ----------------------------------------
+               MODO: GRID / FIELD
+               El texto forma una matriz de letras
+               ---------------------------------------- */
+            grid: {
+                defaultParams: {
+                    columns: 12,
+                    rows: 8,
+                    randomOffset: 10,
+                    scaleJitter: 0.3
+                },
+
+                controls: [
+                    { name: 'columns', label: 'Columns', min: 4, max: 30, step: 1 },
+                    { name: 'rows', label: 'Rows', min: 3, max: 20, step: 1 },
+                    { name: 'randomOffset', label: 'Random Offset', min: 0, max: 50, step: 5 },
+                    { name: 'scaleJitter', label: 'Scale Jitter', min: 0, max: 1, step: 0.1 }
+                ],
+
+                init() {
+                    // Generar offsets aleatorios para cada celda
+                    this.cellOffsets = [];
+                },
+
+                update() {
+                    const { columns, rows, randomOffset, scaleJitter } = state.modeParams;
+                    const text = state.text;
+
+                    ctx.font = `${state.fontSize}px ${getComputedStyle(document.body).getPropertyValue('--font-display')}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = state.textColor;
+
+                    const cellWidth = canvas.width / columns;
+                    const cellHeight = canvas.height / rows;
+
+                    let charIndex = 0;
+
+                    for (let row = 0; row < rows; row++) {
+                        for (let col = 0; col < columns; col++) {
+                            const char = text[charIndex % text.length];
+                            charIndex++;
+
+                            // Posición base
+                            const baseX = col * cellWidth + cellWidth / 2;
+                            const baseY = row * cellHeight + cellHeight / 2;
+
+                            // Añadir offset aleatorio que varía con el tiempo
+                            const seed = row * columns + col;
+                            const offsetX = Math.sin(state.time * 0.5 + seed) * randomOffset;
+                            const offsetY = Math.cos(state.time * 0.7 + seed * 1.5) * randomOffset;
+
+                            // Variación de escala
+                            const scale = 1 + Math.sin(state.time + seed * 0.5) * scaleJitter;
+
+                            // Variación de opacidad
+                            const opacity = 0.5 + Math.sin(state.time * 0.8 + seed * 0.3) * 0.5;
+
+                            ctx.save();
+                            ctx.translate(baseX + offsetX, baseY + offsetY);
+                            ctx.scale(scale, scale);
+                            ctx.globalAlpha = opacity;
+                            ctx.fillText(char, 0, 0);
+                            ctx.restore();
+                        }
+                    }
+                },
+
+                destroy() {}
+            },
+
+            /* ----------------------------------------
+               MODO: RIBBON / COIL
+               El texto sigue una espiral o cinta
+               ---------------------------------------- */
+            ribbon: {
+                defaultParams: {
+                    curveTightness: 100,
+                    repetitions: 4,
+                    scrollSpeed: 0.5,
+                    spiralGap: 40
+                },
+
+                controls: [
+                    { name: 'curveTightness', label: 'Curve Tightness', min: 30, max: 200, step: 10 },
+                    { name: 'repetitions', label: 'Repetitions', min: 1, max: 10, step: 1 },
+                    { name: 'scrollSpeed', label: 'Scroll Speed', min: 0, max: 2, step: 0.1 },
+                    { name: 'spiralGap', label: 'Spiral Gap', min: 10, max: 100, step: 5 }
+                ],
+
+                init() {},
+
+                update() {
+                    const { curveTightness, repetitions, scrollSpeed, spiralGap } = state.modeParams;
+                    const text = state.text;
+                    const centerX = canvas.width / 2;
+                    const centerY = canvas.height / 2;
+
+                    ctx.font = `${state.fontSize}px ${getComputedStyle(document.body).getPropertyValue('--font-display')}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    // Repetir texto
+                    const repeatedText = text.repeat(repetitions);
+                    const totalChars = repeatedText.length;
+
+                    for (let i = 0; i < totalChars; i++) {
+                        const char = repeatedText[i];
+
+                        // Parámetro t que va de 0 a repetitions * 2π
+                        const t = (i / totalChars) * repetitions * Math.PI * 2 + (state.time * scrollSpeed * state.animSpeed);
+
+                        // Espiral de Arquímedes: r = a + b*θ
+                        const radius = curveTightness + (t / (Math.PI * 2)) * spiralGap;
+
+                        // Coordenadas polares a cartesianas
+                        const x = centerX + Math.cos(t) * radius;
+                        const y = centerY + Math.sin(t) * radius;
+
+                        // Calcular ángulo de rotación para que las letras sigan la curva
+                        const angle = t + Math.PI / 2;
+
+                        // Escala basada en la distancia al centro
+                        const scale = Math.max(0.5, 1 - (radius / (curveTightness * 3)));
+
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.rotate(angle);
+                        ctx.scale(scale, scale);
+                        ctx.fillStyle = state.textColor;
+                        ctx.globalAlpha = scale;
+                        ctx.fillText(char, 0, 0);
+                        ctx.restore();
+                    }
+                },
+
+                destroy() {}
+            }
+        };
+
+        /* ========================================
+           GENERACIÓN DE CONTROLES DINÁMICOS
+           ======================================== */
+        function generateModeControls(modeName) {
+            const mode = modes[modeName];
+            modeControlsContainer.innerHTML = '';
+
+            if (!mode.controls || mode.controls.length === 0) return;
+
+            mode.controls.forEach(control => {
+                const value = state.modeParams[control.name];
+
+                const controlGroup = document.createElement('div');
+                controlGroup.className = 'control-group';
+
+                controlGroup.innerHTML = `
+                    <div class="control-label">
+                        <span class="control-name">${control.label}</span>
+                        <span class="control-value" id="${control.name}Value">${value}</span>
+                    </div>
+                    <input
+                        type="range"
+                        id="${control.name}"
+                        min="${control.min}"
+                        max="${control.max}"
+                        value="${value}"
+                        step="${control.step}"
+                    >
+                `;
+
+                modeControlsContainer.appendChild(controlGroup);
+
+                // Event listener para el slider
+                const slider = controlGroup.querySelector('input[type="range"]');
+                const valueDisplay = controlGroup.querySelector('.control-value');
+
+                slider.addEventListener('input', (e) => {
+                    const val = parseFloat(e.target.value);
+                    state.modeParams[control.name] = val;
+                    valueDisplay.textContent = val.toFixed(control.step < 1 ? 1 : 0);
+                });
+            });
+        }
+
+        /* ========================================
+           CAMBIO DE MODO
+           ======================================== */
+        function changeMode(modeName) {
+            // Destruir modo anterior
+            if (modes[state.currentMode].destroy) {
+                modes[state.currentMode].destroy();
+            }
+
+            // Actualizar estado
+            state.currentMode = modeName;
+            state.modeParams = { ...modes[modeName].defaultParams };
+
+            // Inicializar nuevo modo
+            if (modes[modeName].init) {
+                modes[modeName].init();
+            }
+
+            // Actualizar UI
+            modeButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === modeName);
+            });
+
+            currentModeDisplay.textContent = modeName.charAt(0).toUpperCase() + modeName.slice(1);
+
+            // Generar controles específicos del modo
+            generateModeControls(modeName);
+        }
+
+        /* ========================================
+           LOOP DE ANIMACIÓN
+           ======================================== */
+        function animate(currentTime) {
+            // Calcular FPS
+            const deltaTime = currentTime - state.lastFrameTime;
+            state.fps = Math.round(1000 / deltaTime);
+            state.lastFrameTime = currentTime;
+
+            // Actualizar display de FPS cada pocos frames
+            if (Math.random() < 0.1) {
+                fpsDisplay.textContent = state.fps;
+            }
+
+            // Limpiar canvas
+            ctx.fillStyle = state.bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Actualizar tiempo si está playing
+            if (state.isPlaying) {
+                state.time += 0.016; // ~60fps
+            }
+
+            // Ejecutar update del modo actual
+            if (modes[state.currentMode].update) {
+                modes[state.currentMode].update();
+            }
+
+            // Continuar el loop
+            requestAnimationFrame(animate);
+        }
+
+        /* ========================================
+           EVENT LISTENERS - CONTROLES GLOBALES
+           ======================================== */
+
+        // Input de texto con debounce
+        let textDebounceTimer;
+        textInput.addEventListener('input', (e) => {
+            clearTimeout(textDebounceTimer);
+            textDebounceTimer = setTimeout(() => {
+                state.text = e.target.value || 'Kinetic Typography';
+            }, 150);
+        });
+
+        // Font Size
+        document.getElementById('fontSize').addEventListener('input', (e) => {
+            state.fontSize = parseInt(e.target.value);
+            document.getElementById('fontSizeValue').textContent = state.fontSize;
+        });
+
+        // Letter Spacing
+        document.getElementById('letterSpacing').addEventListener('input', (e) => {
+            state.letterSpacing = parseInt(e.target.value);
+            document.getElementById('letterSpacingValue').textContent = state.letterSpacing;
+        });
+
+        // Animation Speed
+        document.getElementById('animSpeed').addEventListener('input', (e) => {
+            state.animSpeed = parseFloat(e.target.value);
+            document.getElementById('animSpeedValue').textContent = state.animSpeed.toFixed(1);
+        });
+
+        // Text Color
+        document.getElementById('textColor').addEventListener('input', (e) => {
+            state.textColor = e.target.value;
+        });
+
+        // Background Color
+        document.getElementById('bgColor').addEventListener('input', (e) => {
+            state.bgColor = e.target.value;
+        });
+
+        // Selector de Modo
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                changeMode(btn.dataset.mode);
+            });
+        });
+
+        /* ========================================
+           BOTONES DE ACCIÓN
+           ======================================== */
+
+        // Play/Pause
+        playPauseBtn.addEventListener('click', () => {
+            state.isPlaying = !state.isPlaying;
+            playPauseBtn.textContent = state.isPlaying ? 'Pause' : 'Play';
+        });
+
+        // Reset
+        resetBtn.addEventListener('click', () => {
+            state.time = 0;
+            state.modeParams = { ...modes[state.currentMode].defaultParams };
+
+            // Reinicializar modo
+            if (modes[state.currentMode].init) {
+                modes[state.currentMode].init();
+            }
+
+            // Regenerar controles
+            generateModeControls(state.currentMode);
+        });
+
+        // Randomize
+        randomizeBtn.addEventListener('click', () => {
+            // Opcionalmente cambiar de modo
+            if (Math.random() < 0.3) {
+                const modeNames = Object.keys(modes);
+                const randomMode = modeNames[Math.floor(Math.random() * modeNames.length)];
+                changeMode(randomMode);
+            }
+
+            // Randomizar parámetros del modo actual
+            const mode = modes[state.currentMode];
+            if (mode.controls) {
+                mode.controls.forEach(control => {
+                    const range = control.max - control.min;
+                    const randomValue = control.min + Math.random() * range;
+                    state.modeParams[control.name] = randomValue;
+                });
+
+                // Regenerar controles con nuevos valores
+                generateModeControls(state.currentMode);
+            }
+
+            // Randomizar controles globales
+            state.fontSize = 30 + Math.random() * 70;
+            state.letterSpacing = Math.random() * 40;
+            state.animSpeed = 0.5 + Math.random() * 2;
+
+            // Actualizar UI de controles globales
+            document.getElementById('fontSize').value = state.fontSize;
+            document.getElementById('fontSizeValue').textContent = Math.round(state.fontSize);
+            document.getElementById('letterSpacing').value = state.letterSpacing;
+            document.getElementById('letterSpacingValue').textContent = Math.round(state.letterSpacing);
+            document.getElementById('animSpeed').value = state.animSpeed;
+            document.getElementById('animSpeedValue').textContent = state.animSpeed.toFixed(1);
+        });
+
+        /* ========================================
+           INICIALIZACIÓN
+           ======================================== */
+        function init() {
+            // Inicializar primer modo
+            changeMode('cylinder');
+
+            // Iniciar loop de animación
+            requestAnimationFrame(animate);
+        }
+
+        // Iniciar cuando el DOM esté listo
+        init();
+    </script>
+</body>
+</html>
